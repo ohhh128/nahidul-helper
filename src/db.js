@@ -1,0 +1,10 @@
+const { Schema, model } = require('mongoose');
+const Config = model('Config', new Schema({ _id: String, logChannel: String, staffRole: String, ticketCategory: String, counter: { type: Number, default: 0 }, caseCounter: { type: Number, default: 0 }, welcomeChannel: String, welcomeMessage: String, goodbyeChannel: String, goodbyeMessage: String, autoRole: String, antispam: Boolean, antilink: Boolean, antiinvite: Boolean, antimention: Boolean, antinuke: Boolean, nukeLimit: { type: Number, default: 3 } }));
+const Ticket = model('Ticket', new Schema({ guildId: String, channelId: { type: String, index: true }, number: Number, userId: String, type: String, claimedBy: String, status: { type: String, default: 'open' } }, { timestamps: true }));
+const Warning = model('Warning', new Schema({ guildId: String, userId: String, modId: String, reason: String, caseNumber: Number }, { timestamps: true }));
+const Case = model('Case', new Schema({ guildId: String, number: Number, type: String, modId: String, targetId: String, reason: String, expiresAt: Date, done: Boolean }, { timestamps: true }));
+const dutySchema = new Schema({ guildId: String, userId: String, start: { type: Date, default: Date.now }, end: { type: Date, default: null } });
+dutySchema.index({ guildId: 1, userId: 1 }, { unique: true, partialFilterExpression: { end: null } });
+const Duty = model('Duty', dutySchema);
+const getConfig = (id) => Config.findByIdAndUpdate(id, {}, { upsert: true, new: true, setDefaultsOnInsert: true });
+module.exports = { Config, Ticket, Warning, Case, Duty, getConfig };
